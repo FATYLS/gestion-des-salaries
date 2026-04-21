@@ -1,0 +1,17 @@
+services:
+  sqlserver:
+    # Azure SQL Edge supports native ARM64 (Apple Silicon) and x86_64 Linux.
+    # On Windows / amd64 you can switch to: mcr.microsoft.com/mssql/server:2022-latest
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    container_name: gestion_salaries_sql
+    environment:
+      ACCEPT_EULA: "1"
+      MSSQL_SA_PASSWORD: "Admin@2024!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    restart: unless-stopped
+
+volumes:
+  mssql_data:

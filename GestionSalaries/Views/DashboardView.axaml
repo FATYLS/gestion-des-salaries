@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GestionSalaries.ViewModels"
+             xmlns:icons="using:Material.Icons.Avalonia"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+             x:Class="GestionSalaries.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="20">
+
+            <TextBlock Text="Vue d'ensemble" Classes="h1" />
+            <TextBlock Text="Aperçu des indicateurs clés de votre entreprise" Classes="muted" />
+
+            <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto" Margin="0,10,0,0">
+
+                <Border Grid.Column="0" Classes="stat-card" Margin="0,0,10,0">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
+                            <Border Width="44" Height="44" CornerRadius="10" Background="#DBEAFE">
+                                <icons:MaterialIcon Kind="AccountMultiple" Foreground="#2563EB" Width="22" Height="22" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Grid.Row="1" Text="Total Salariés" FontSize="13" Classes="muted" Margin="0,12,0,4" />
+                        <TextBlock Grid.Row="2" Text="{Binding TotalEmployes}" FontSize="34" FontWeight="Bold" />
+                        <TextBlock Grid.Row="3" Text="Salariés enregistrés" FontSize="11" Classes="muted" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Classes="stat-card" Margin="5,0">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto">
+                        <Border Width="44" Height="44" CornerRadius="10" Background="#D1FAE5" HorizontalAlignment="Left">
+                            <icons:MaterialIcon Kind="CashMultiple" Foreground="#10B981" Width="22" Height="22" />
+                        </Border>
+                        <TextBlock Grid.Row="1" Text="Masse salariale" FontSize="13" Classes="muted" Margin="0,12,0,4" />
+                        <TextBlock Grid.Row="2" Text="{Binding MasseSalariale, StringFormat={}{0:N0} MAD}" FontSize="28" FontWeight="Bold" />
+                        <TextBlock Grid.Row="3" Text="Par mois" FontSize="11" Classes="muted" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Classes="stat-card" Margin="5,0">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto">
+                        <Border Width="44" Height="44" CornerRadius="10" Background="#FEF3C7" HorizontalAlignment="Left">
+                            <icons:MaterialIcon Kind="OfficeBuilding" Foreground="#F59E0B" Width="22" Height="22" />
+                        </Border>
+                        <TextBlock Grid.Row="1" Text="Départements" FontSize="13" Classes="muted" Margin="0,12,0,4" />
+                        <TextBlock Grid.Row="2" Text="{Binding TotalDepartements}" FontSize="34" FontWeight="Bold" />
+                        <TextBlock Grid.Row="3" Text="Départements actifs" FontSize="11" Classes="muted" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="3" Classes="stat-card" Margin="10,0,0,0">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto">
+                        <Border Width="44" Height="44" CornerRadius="10" Background="#EDE9FE" HorizontalAlignment="Left">
+                            <icons:MaterialIcon Kind="BriefcaseAccount" Foreground="#7C3AED" Width="22" Height="22" />
+                        </Border>
+                        <TextBlock Grid.Row="1" Text="Postes" FontSize="13" Classes="muted" Margin="0,12,0,4" />
+                        <TextBlock Grid.Row="2" Text="{Binding TotalPostes}" FontSize="34" FontWeight="Bold" />
+                        <TextBlock Grid.Row="3" Text="Postes définis" FontSize="11" Classes="muted" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="2*,*" RowDefinitions="Auto" Margin="0,10,0,0">
+
+                <Border Grid.Column="0" Classes="card" Margin="0,0,10,0" MinHeight="360">
+                    <DockPanel LastChildFill="True">
+                        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+                            <TextBlock Text="Salariés par département" Classes="h2" />
+                            <TextBlock Text="Répartition des effectifs" Classes="muted" FontSize="12" />
+                        </StackPanel>
+                        <lvc:CartesianChart Series="{Binding DepartementSeries}"
+                                            XAxes="{Binding DepartementXAxes}"
+                                            YAxes="{Binding DepartementYAxes}"
+                                            LegendPosition="Hidden" />
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card" Margin="10,0,0,0" MinHeight="360">
+                    <DockPanel LastChildFill="True">
+                        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+                            <TextBlock Text="Statut des salariés" Classes="h2" />
+                            <TextBlock Text="Actifs / Congés / Inactifs" Classes="muted" FontSize="12" />
+                        </StackPanel>
+                        <lvc:PieChart Series="{Binding StatutSeries}" LegendPosition="Bottom" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Détails rapides" Classes="h2" />
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
+                            <Ellipse Width="12" Height="12" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Actifs}" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Salariés actifs" Classes="muted" FontSize="12" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                            <Ellipse Width="12" Height="12" Fill="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding EnConge}" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="En congé" Classes="muted" FontSize="12" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+                            <Ellipse Width="12" Height="12" Fill="{DynamicResource DangerBrush}" VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Inactifs}" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Inactifs" Classes="muted" FontSize="12" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

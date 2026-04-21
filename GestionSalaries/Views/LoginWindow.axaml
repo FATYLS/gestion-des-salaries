@@ -1,0 +1,109 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:GestionSalaries.ViewModels"
+        xmlns:icons="using:Material.Icons.Avalonia"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        x:Class="GestionSalaries.Views.LoginWindow"
+        x:DataType="vm:LoginViewModel"
+        Title="Gestion des Salariés - Connexion"
+        Width="900" Height="580"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        ShowInTaskbar="True"
+        SystemDecorations="Full">
+
+    <Grid ColumnDefinitions="*,*">
+
+        <Border Grid.Column="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#1E3A8A" Offset="0" />
+                    <GradientStop Color="#2563EB" Offset="0.5" />
+                    <GradientStop Color="#3B82F6" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                        Margin="40" Spacing="20">
+                <Border Width="100" Height="100" CornerRadius="50"
+                        Background="#22FFFFFF" HorizontalAlignment="Center">
+                    <icons:MaterialIcon Kind="AccountGroup" Width="56" Height="56"
+                                        Foreground="White" />
+                </Border>
+                <TextBlock Text="Gestion des Salariés"
+                           FontSize="32" FontWeight="Bold"
+                           Foreground="White" HorizontalAlignment="Center" />
+                <TextBlock Text="Plateforme moderne de gestion RH"
+                           FontSize="15" Foreground="#CFDBFC"
+                           HorizontalAlignment="Center" />
+
+                <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center" Margin="0,30,0,0">
+                    <Border Background="#22FFFFFF" CornerRadius="8" Padding="14,10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <icons:MaterialIcon Kind="ShieldCheck" Foreground="White" Width="18" Height="18" />
+                            <TextBlock Text="Sécurisé" Foreground="White" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#22FFFFFF" CornerRadius="8" Padding="14,10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <icons:MaterialIcon Kind="ChartLine" Foreground="White" Width="18" Height="18" />
+                            <TextBlock Text="Analytique" Foreground="White" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#22FFFFFF" CornerRadius="8" Padding="14,10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <icons:MaterialIcon Kind="FileExport" Foreground="White" Width="18" Height="18" />
+                            <TextBlock Text="Exports" Foreground="White" FontSize="12" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Background="White">
+            <StackPanel VerticalAlignment="Center" Margin="60,40" Spacing="14">
+                <TextBlock Text="Bienvenue"
+                           FontSize="28" FontWeight="Bold"
+                           Foreground="#0F172A" />
+                <TextBlock Text="Connectez-vous pour accéder à l'application"
+                           Classes="muted" FontSize="14" Margin="0,0,0,12" />
+
+                <TextBlock Text="Nom d'utilisateur" FontWeight="SemiBold" Foreground="#334155" />
+                <TextBox Classes="modern" Text="{Binding Username, Mode=TwoWay}"
+                         Watermark="admin" />
+
+                <TextBlock Text="Mot de passe" FontWeight="SemiBold" Foreground="#334155" Margin="0,6,0,0" />
+                <TextBox Classes="modern" Text="{Binding Password, Mode=TwoWay}"
+                         Watermark="••••••••" PasswordChar="•" />
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="#EF4444" FontSize="13"
+                           IsVisible="{Binding ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <Button Classes="primary" Margin="0,14,0,0"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding LoginCommand}"
+                        IsEnabled="{Binding !IsLoading}">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <icons:MaterialIcon Kind="Login" Width="18" Height="18" />
+                        <TextBlock Text="Se connecter" />
+                    </StackPanel>
+                </Button>
+
+                <Border Background="#F1F5F9" CornerRadius="8" Padding="14" Margin="0,20,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Compte par défaut" FontWeight="SemiBold" FontSize="12" />
+                        <TextBlock Text="Identifiant : admin" FontSize="12" Classes="muted" />
+                        <TextBlock Text="Mot de passe : admin123" FontSize="12" Classes="muted" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding StatusMessage}"
+                           FontSize="11" Classes="muted"
+                           HorizontalAlignment="Center" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

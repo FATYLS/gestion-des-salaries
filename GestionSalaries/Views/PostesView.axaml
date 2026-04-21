@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GestionSalaries.ViewModels"
+             xmlns:icons="using:Material.Icons.Avalonia"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+             x:Class="GestionSalaries.Views.PostesView"
+             x:DataType="vm:PostesViewModel">
+
+    <Grid>
+        <ScrollViewer>
+            <StackPanel Margin="28" Spacing="16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="Postes" Classes="h1" />
+                        <TextBlock Text="Gérez les postes et salaires de base" Classes="muted" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Button Classes="ghost" Command="{Binding EditCommand}"
+                                IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <icons:MaterialIcon Kind="Pencil" Width="18" Height="18" />
+                        </Button>
+                        <Button Classes="danger" Command="{Binding DeleteCommand}"
+                                IsEnabled="{Binding Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <icons:MaterialIcon Kind="Delete" Width="18" Height="18" Foreground="White" />
+                        </Button>
+                        <Button Classes="primary" Command="{Binding NewCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:MaterialIcon Kind="Plus" Width="18" Height="18" />
+                                <TextBlock Text="Nouveau poste" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Border Classes="card" Padding="0">
+                    <DataGrid ItemsSource="{Binding Items}"
+                              SelectedItem="{Binding Selected, Mode=TwoWay}"
+                              IsReadOnly="True" GridLinesVisibility="Horizontal"
+                              MinHeight="400">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80" />
+                            <DataGridTextColumn Header="Titre" Binding="{Binding Titre}" Width="240" />
+                            <DataGridTextColumn Header="Salaire base" Binding="{Binding SalaireBase, StringFormat={}{0:N2}}" Width="160" />
+                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Background="#88000000" IsVisible="{Binding IsEditing}">
+            <Border Classes="card" MaxWidth="500" Padding="28"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Poste" Classes="h2" />
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Titre *" FontWeight="SemiBold" FontSize="12" />
+                        <TextBox Classes="modern" Text="{Binding Editing.Titre, Mode=TwoWay}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Salaire de base (MAD)" FontWeight="SemiBold" FontSize="12" />
+                        <NumericUpDown Value="{Binding Editing.SalaireBase, Mode=TwoWay}"
+                                       Minimum="0" Increment="500" FormatString="N2" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Description" FontWeight="SemiBold" FontSize="12" />
+                        <TextBox Classes="modern" Text="{Binding Editing.Description, Mode=TwoWay}"
+                                 Height="80" AcceptsReturn="True" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding Error}" Foreground="#EF4444"
+                               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button Classes="ghost" Command="{Binding CancelCommand}"><TextBlock Text="Annuler" /></Button>
+                        <Button Classes="primary" Command="{Binding SaveCommand}"><TextBlock Text="Enregistrer" /></Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

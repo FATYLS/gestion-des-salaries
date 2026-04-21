@@ -1,0 +1,30 @@
+## .NET
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.cache
+.vs/
+.vscode/
+
+## macOS
+.DS_Store
+
+## App
+GestionSalaries/Assets/Photos/emp_*
+!GestionSalaries/Assets/Photos/.gitkeep
+
+## Logs
+*.log
+
+## Rider
+.idea/

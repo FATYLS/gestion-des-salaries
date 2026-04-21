@@ -1,0 +1,240 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GestionSalaries.ViewModels"
+             xmlns:m="using:GestionSalaries.Models"
+             xmlns:icons="using:Material.Icons.Avalonia"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+             x:Class="GestionSalaries.Views.EmployesView"
+             x:DataType="vm:EmployesViewModel">
+
+    <Grid>
+        <ScrollViewer>
+            <StackPanel Margin="28" Spacing="16">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <TextBlock Text="Gestion des Salariés" Classes="h1" />
+                        <TextBlock Text="Liste, recherche, ajout, modification et suppression" Classes="muted" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Button Classes="ghost" Command="{Binding ExportExcelCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:MaterialIcon Kind="FileExcel" Width="18" Height="18" Foreground="#16A34A" />
+                                <TextBlock Text="Excel" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="ghost" Command="{Binding ExportPdfCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:MaterialIcon Kind="FilePdfBox" Width="18" Height="18" Foreground="#DC2626" />
+                                <TextBlock Text="PDF" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="primary" Command="{Binding NewEmployeCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:MaterialIcon Kind="Plus" Width="18" Height="18" />
+                                <TextBlock Text="Nouveau salarié" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Border Classes="card">
+                    <Grid ColumnDefinitions="*,200,200,Auto">
+                        <TextBox Grid.Column="0" Classes="modern" Margin="0,0,10,0"
+                                 Watermark="Rechercher (nom, prénom, matricule, email)..."
+                                 Text="{Binding SearchText, Mode=TwoWay}" />
+                        <ComboBox Grid.Column="1" Classes="modern" Margin="0,0,10,0"
+                                  ItemsSource="{Binding Departements}"
+                                  SelectedItem="{Binding FilterDepartement, Mode=TwoWay}"
+                                  PlaceholderText="Tous les départements">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:Departement">
+                                    <TextBlock Text="{Binding Nom}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Grid.Column="2" Classes="modern" Margin="0,0,10,0"
+                                  ItemsSource="{Binding Postes}"
+                                  SelectedItem="{Binding FilterPoste, Mode=TwoWay}"
+                                  PlaceholderText="Tous les postes">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="m:Poste">
+                                    <TextBlock Text="{Binding Titre}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+                            <Button Classes="ghost" Command="{Binding EditEmployeCommand}"
+                                    IsEnabled="{Binding SelectedEmploye, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <icons:MaterialIcon Kind="Pencil" Width="18" Height="18" />
+                            </Button>
+                            <Button Classes="danger" Command="{Binding DeleteEmployeCommand}"
+                                    IsEnabled="{Binding SelectedEmploye, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <icons:MaterialIcon Kind="Delete" Width="18" Height="18" Foreground="White" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Classes="card" Padding="0">
+                    <DataGrid ItemsSource="{Binding Employes}"
+                              SelectedItem="{Binding SelectedEmploye, Mode=TwoWay}"
+                              IsReadOnly="True" GridLinesVisibility="Horizontal"
+                              HeadersVisibility="Column"
+                              CanUserResizeColumns="True" CanUserSortColumns="True"
+                              MinHeight="400" MaxHeight="600">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Matricule" Binding="{Binding Matricule}" Width="110" />
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="140" />
+                            <DataGridTextColumn Header="Prénom" Binding="{Binding Prenom}" Width="140" />
+                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200" />
+                            <DataGridTextColumn Header="Département" Binding="{Binding Departement.Nom}" Width="140" />
+                            <DataGridTextColumn Header="Poste" Binding="{Binding Poste.Titre}" Width="140" />
+                            <DataGridTextColumn Header="Salaire" Binding="{Binding Salaire, StringFormat={}{0:N2}}" Width="110" />
+                            <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="100" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Background="#88000000" IsVisible="{Binding IsEditing}">
+            <Border Classes="card" MaxWidth="720" MaxHeight="680"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding FormTitle}" Classes="h2" Margin="0,0,0,16" />
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                                Spacing="10" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <TextBlock Text="{Binding Error}" Foreground="#EF4444"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"
+                                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <Button Classes="ghost" Command="{Binding CancelEditCommand}">
+                            <TextBlock Text="Annuler" />
+                        </Button>
+                        <Button Classes="primary" Command="{Binding SaveEmployeCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <icons:MaterialIcon Kind="ContentSave" Width="16" Height="16" />
+                                <TextBlock Text="Enregistrer" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <ScrollViewer>
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,0">
+
+                            <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,24,0">
+                                <Border Width="160" Height="160" CornerRadius="80"
+                                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="2"
+                                        Background="#F1F5F9">
+                                    <Panel>
+                                        <icons:MaterialIcon Kind="Account" Width="80" Height="80"
+                                                            Foreground="#CBD5E1"
+                                                            IsVisible="{Binding Editing.PhotoPath, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                                        <Image Source="{Binding Editing.PhotoPath}"
+                                               Stretch="UniformToFill"
+                                               IsVisible="{Binding Editing.PhotoPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </Panel>
+                                </Border>
+                                <Button Classes="ghost" Command="{Binding PickPhotoCommand}"
+                                        HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                        <icons:MaterialIcon Kind="Camera" Width="16" Height="16" />
+                                        <TextBlock Text="Choisir photo" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <Grid Grid.Column="1" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                                  Margin="0">
+                                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4" Margin="0,0,8,10">
+                                    <TextBlock Text="Matricule *" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBox Classes="modern" Text="{Binding Editing.Matricule, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4" Margin="8,0,0,10">
+                                    <TextBlock Text="Statut" FontWeight="SemiBold" FontSize="12" />
+                                    <ComboBox Classes="modern" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding StatutValues}"
+                                              SelectedItem="{Binding Editing.Statut, Mode=TwoWay}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4" Margin="0,0,8,10">
+                                    <TextBlock Text="Nom *" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBox Classes="modern" Text="{Binding Editing.Nom, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" Margin="8,0,0,10">
+                                    <TextBlock Text="Prénom *" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBox Classes="modern" Text="{Binding Editing.Prenom, Mode=TwoWay}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="2" Grid.Column="0" Spacing="4" Margin="0,0,8,10">
+                                    <TextBlock Text="Email" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBox Classes="modern" Text="{Binding Editing.Email, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" Margin="8,0,0,10">
+                                    <TextBlock Text="Téléphone" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBox Classes="modern" Text="{Binding Editing.Telephone, Mode=TwoWay}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="4" Margin="0,0,0,10">
+                                    <TextBlock Text="Adresse" FontWeight="SemiBold" FontSize="12" />
+                                    <TextBox Classes="modern" Text="{Binding Editing.Adresse, Mode=TwoWay}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="4" Grid.Column="0" Spacing="4" Margin="0,0,8,10">
+                                    <TextBlock Text="Date de naissance" FontWeight="SemiBold" FontSize="12" />
+                                    <DatePicker SelectedDate="{Binding Editing.DateNaissance, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="4" Grid.Column="1" Spacing="4" Margin="8,0,0,10">
+                                    <TextBlock Text="Date d'embauche" FontWeight="SemiBold" FontSize="12" />
+                                    <DatePicker SelectedDate="{Binding Editing.DateEmbauche, Mode=TwoWay}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="5" Grid.Column="0" Spacing="4" Margin="0,0,8,10">
+                                    <TextBlock Text="Sexe" FontWeight="SemiBold" FontSize="12" />
+                                    <ComboBox Classes="modern" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding SexeValues}"
+                                              SelectedItem="{Binding Editing.Sexe, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4" Margin="8,0,0,10">
+                                    <TextBlock Text="Salaire (MAD)" FontWeight="SemiBold" FontSize="12" />
+                                    <NumericUpDown Value="{Binding Editing.Salaire, Mode=TwoWay}"
+                                                   Minimum="0" Increment="500" FormatString="N2" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="6" Grid.Column="0" Spacing="4" Margin="0,0,8,10">
+                                    <TextBlock Text="Département" FontWeight="SemiBold" FontSize="12" />
+                                    <ComboBox Classes="modern" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding Departements}"
+                                              SelectedValue="{Binding Editing.DepartementId, Mode=TwoWay}"
+                                              SelectedValueBinding="{Binding Id}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:Departement">
+                                                <TextBlock Text="{Binding Nom}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Row="6" Grid.Column="1" Spacing="4" Margin="8,0,0,10">
+                                    <TextBlock Text="Poste" FontWeight="SemiBold" FontSize="12" />
+                                    <ComboBox Classes="modern" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding Postes}"
+                                              SelectedValue="{Binding Editing.PosteId, Mode=TwoWay}"
+                                              SelectedValueBinding="{Binding Id}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="m:Poste">
+                                                <TextBlock Text="{Binding Titre}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>

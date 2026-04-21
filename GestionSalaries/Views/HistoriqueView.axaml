@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GestionSalaries.ViewModels"
+             xmlns:icons="using:Material.Icons.Avalonia"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+             x:Class="GestionSalaries.Views.HistoriqueView"
+             x:DataType="vm:HistoriqueViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="16">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock Text="Historique des salaires" Classes="h1" />
+                    <TextBlock Text="Toutes les modifications de salaire enregistrées" Classes="muted" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="ghost" Command="{Binding LoadCommand}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <icons:MaterialIcon Kind="Refresh" Width="18" Height="18" />
+                        <TextBlock Text="Actualiser" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <Border Classes="card" Padding="0">
+                <DataGrid ItemsSource="{Binding Items}"
+                          IsReadOnly="True" GridLinesVisibility="Horizontal"
+                          MinHeight="400">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Binding="{Binding DateChangement, StringFormat={}{0:dd/MM/yyyy HH:mm}}" Width="160" />
+                        <DataGridTextColumn Header="Salarié" Binding="{Binding Employe.NomComplet}" Width="220" />
+                        <DataGridTextColumn Header="Matricule" Binding="{Binding Employe.Matricule}" Width="140" />
+                        <DataGridTextColumn Header="Ancien salaire" Binding="{Binding AncienSalaire, StringFormat={}{0:N2}}" Width="140" />
+                        <DataGridTextColumn Header="Nouveau salaire" Binding="{Binding NouveauSalaire, StringFormat={}{0:N2}}" Width="140" />
+                        <DataGridTextColumn Header="Motif" Binding="{Binding Motif}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
